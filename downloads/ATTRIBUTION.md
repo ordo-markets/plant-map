@@ -1,6 +1,6 @@
 # plants_open_v1.csv — sources, licences and attribution
 
-Built 2026-11-30. 62,620 plants, 2,755.3 GW. A research dataset, not an official register. Every row carries its own `source` and `license`; the attribution each source requires:
+Built 2026-12-02. 62,620 plants, 2,755.3 GW. A research dataset, not an official register. Every row carries its own `source` and `license`; the attribution each source requires:
 
 - **GEM-GIPT** (13,098 rows) — CC BY 4.0. Global Energy Monitor, Global Integrated Power Tracker, March 2026 release. CC BY 4.0.
 - **WRI** (6,006 rows) — CC BY 4.0. World Resources Institute, Global Power Plant Database v1.3.0. CC BY 4.0.
@@ -11,7 +11,7 @@ Built 2026-11-30. 62,620 plants, 2,755.3 GW. A research dataset, not an official
 
 Not in this file: GEM utility-scale solar (the release marks some solar records as CC BY-NC 4.0 and the file does not say which), OPSD rows (no data licence stated), OpenStreetMap rows (ODbL; not in v1). They are counted on the site.
 
-The compilation (the union, the de-duplication and the fuel mapping) is offered under CC BY 4.0; cite it as "ordo-markets plant map v1 (2026-11-30)" together with the sources above.
+The compilation (the union, the de-duplication and the fuel mapping) is offered under CC BY 4.0; cite it as "ordo-markets plant map v1 (2026-12-02)" together with the sources above.
 
 ## Figures shown on the site, not in this file
 

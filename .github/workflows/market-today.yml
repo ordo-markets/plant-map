@@ -1,0 +1,49 @@
+# The market today: SMARD.de (Bundesnetzagentur) data for the page #/market, fetched once a day after the day-ahead
+# results and committed to data/live/. The browser reads only these files. No secret is needed.
+# Licence: CC BY 4.0, "Bundesnetzagentur | SMARD.de" (https://www.smard.de/en/datennutzung). SMARD says the licensing of
+# wholesale prices is being examined in the HEDWIG proceeding: set PRICES to "off" below to publish flows only.
+name: The market today (SMARD)
+on:
+  schedule:
+    - cron: '30 12 * * *'   # 13:30 Brussels in winter (CET), 14:30 in summer
+    - cron: '30 13 * * *'   # 14:30 Brussels in winter, 15:30 in summer
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: market-today
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch SMARD
+        env:
+          PRICES: 'on'
+        run: |
+          if [ "$PRICES" = "off" ]; then
+            python3 scripts/smard_fetch.py --out data/live --no-prices
+          else
+            python3 scripts/smard_fetch.py --out data/live
+          fi
+      - name: Commit the data if it changed
+        id: commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A data/live
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -q -m "The market today: SMARD data fetched $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Rebuild the Pages site
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request refused; see README"
