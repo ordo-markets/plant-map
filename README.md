@@ -1,22 +1,22 @@
 # Plant map — power plants of Europe and North America from open registers
 
 83,733 plants (2,976 GW) in 33 countries, compiled from public registers and
-de-duplicated; 62,620 plants (2,755 GW) downloadable under their sources' licences.
+de-duplicated; 75,009 plants (2,849 GW) downloadable under their sources' licences.
 A map by fuel and size with the list of each selection (and its CSV, built in the browser), a page per country with
 its open capacity beside Ember's installed capacity, tables per source, the downloads with SHA256SUMS, the sources and
 their licences, the borders between market zones with their 2025 capacities, how a market model's fleet compares with
 the registers, and the market today (observed SMARD.de data, refreshed daily). Published by ordo-markets. Plain static
 files: no server, no tracking, no request to another host.
 
-**A research dataset, not an official register.** Data built 2026-12-02.
+**A research dataset, not an official register.** Data built 2026-12-03.
 
 ## Downloads
 
-- `downloads/plants_open_v1.csv` — 62,620 plants, 2,755.3 GW; columns
+- `downloads/plants_open_v1.csv` — 75,009 plants, 2,849.4 GW; columns
   `name, country, iso2, fuel, capacity_mw, latitude, longitude, source, license`. Every row keeps its source's licence in `license`.
 - `downloads/ATTRIBUTION.md` — the attribution each source requires. `downloads/SHA256SUMS` — check with
   `shasum -a 256 -c SHA256SUMS` inside `downloads/`.
-- Not downloadable, counted only: GEM utility-scale solar (TZ CC BY-NC records not identifiable) (18,631 plants); OPSD (data licence not stated) (454 plants); OpenStreetMap (ODbL; not in v1) (2,028 plants).
+- Not downloadable, counted only: GEM utility-scale solar from TransitionZero (CC BY-NC 4.0) (6,242 plants); OPSD (data licence not stated) (454 plants); OpenStreetMap (ODbL; not in v1) (2,028 plants).
 
 ## The market today (`data/live/`, refreshed daily)
 
@@ -43,4 +43,4 @@ longer carries the name it is expected to.
 
 Impressum and privacy notice: https://ordo-markets.github.io/cbam-planning-aid/#/impressum · https://ordo-markets.github.io/cbam-planning-aid/#/privacy
 
-Exported from Energy-Model-V2 0c9bea6.
+Exported from Energy-Model-V2 db75be7.
