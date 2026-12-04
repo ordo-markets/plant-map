@@ -8,7 +8,7 @@ their licences, the borders between market zones with their 2025 capacities, how
 the registers, and the market today (observed SMARD.de data, refreshed daily). Published by ordo-markets. Plain static
 files: no server, no tracking, no request to another host.
 
-**A research dataset, not an official register.** Data built 2026-12-03.
+**A research dataset, not an official register.** Data built 2026-12-05.
 
 ## Downloads
 
@@ -21,8 +21,9 @@ files: no server, no tracking, no request to another host.
 ## The market today (`data/live/`, refreshed daily)
 
 `.github/workflows/market-today.yml` runs `scripts/smard_fetch.py` (Python standard library, no key) at 12:30 and
-13:30 UTC, after the day-ahead results, and commits `data/live/prices.json` and `data/live/flows.json` when they
-changed: day-ahead prices for DE-LU and its neighbouring zones, and Germany's physical flows and scheduled commercial
+13:30 UTC, after the day-ahead results, and again every hour from 12:45 to 18:45 UTC, because GitHub can start a
+scheduled run hours late or drop it when Actions is under load. It commits `data/live/prices.json` and
+`data/live/flows.json` only when their data changed (a run that finds the same data writes nothing): day-ahead prices for DE-LU and its neighbouring zones, and Germany's physical flows and scheduled commercial
 exchanges per neighbour, the latest day and the last 30 days. Observed data from SMARD.de, not model output. It then
 asks GitHub Pages to rebuild (a commit pushed by the workflow's own token may not start one). To publish flows only,
 set `PRICES: 'off'` in the workflow. Every run reads SMARD's chart configuration first and stops if a series id no
@@ -43,4 +44,4 @@ longer carries the name it is expected to.
 
 Impressum and privacy notice: https://ordo-markets.github.io/cbam-planning-aid/#/impressum · https://ordo-markets.github.io/cbam-planning-aid/#/privacy
 
-Exported from Energy-Model-V2 db75be7.
+Exported from Energy-Model-V2 99c9e90.

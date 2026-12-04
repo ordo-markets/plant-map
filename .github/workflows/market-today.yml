@@ -1,5 +1,8 @@
-# The market today: SMARD.de (Bundesnetzagentur) data for the page #/market, fetched once a day after the day-ahead
-# results and committed to data/live/. The browser reads only these files. No secret is needed.
+# The market today: SMARD.de (Bundesnetzagentur) data for the page #/market, fetched each afternoon after the day-ahead
+# results and committed to data/live/ when the data changed. The browser reads only these files. No secret is needed.
+# GitHub may start a scheduled run late, or drop it, when Actions is under load, so the job is scheduled every hour from
+# 12:45 to 18:45 UTC as well: a late start still lands on the day the auction clears, and a run that finds the same
+# data writes and commits nothing (scripts/smard_fetch.py keeps the files when only the fetch time would change).
 # Licence: CC BY 4.0, "Bundesnetzagentur | SMARD.de" (https://www.smard.de/en/datennutzung). SMARD says the licensing of
 # wholesale prices is being examined in the HEDWIG proceeding: set PRICES to "off" below to publish flows only.
 name: The market today (SMARD)
@@ -7,6 +10,7 @@ on:
   schedule:
     - cron: '30 12 * * *'   # 13:30 Brussels in winter (CET), 14:30 in summer
     - cron: '30 13 * * *'   # 14:30 Brussels in winter, 15:30 in summer
+    - cron: '45 12-18 * * *' # every hour 12:45-18:45 UTC (P20): a late or dropped run is caught by a later one
   workflow_dispatch:
 permissions:
   contents: write

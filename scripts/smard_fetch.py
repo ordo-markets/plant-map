@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The market today: SMARD.de (Bundesnetzagentur) data for the plant map's page "The market today". Standard library
-only; no key, no login. Run daily by the plant-map repository's workflow (.github/workflows/market-today.yml) after the
-day-ahead results, and once locally by Product P18.
+only; no key, no login. Run by the plant-map repository's workflow (.github/workflows/market-today.yml) several times
+each afternoon after the day-ahead results (P20), and once locally by Product P18. A run whose data equal the files
+already there, apart from the fetch time, writes nothing, so the workflow commits only when the data changed.
 
     python3 smard_fetch.py --out public/data/live            # prices and flows
     python3 smard_fetch.py --out public/data/live --no-prices  # flows only (the switch: see below)
@@ -188,6 +189,18 @@ def flows(start, end, table, region):
     return out
 
 
+def same_data(path, body):
+    """True if `path` already holds `body` apart from its fetch time. The workflow runs several times an afternoon
+    (P20) and commits only what changed; without this every run differs by `fetched_utc` alone and commits. So
+    `fetched_utc` says when the data now on the page were fetched."""
+    try:
+        old = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return False
+    strip = lambda d: {k: v for k, v in d.items() if k != 'fetched_utc'}
+    return strip(old) == strip(json.loads(json.dumps(body, ensure_ascii=False)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', required=True)
@@ -205,14 +218,17 @@ def main():
     files = {'flows.json': {**meta, 'physical': phys, 'scheduled': sched}}
     if not a.no_prices:
         files['prices.json'] = {**meta, **prices(start, end)}
-    for name, body in files.items():               # write all or nothing
-        tmp = out / (name + '.tmp')
-        tmp.write_text(json.dumps(body, ensure_ascii=False, separators=(',', ':')))
-    for name in files:
-        (out / (name + '.tmp')).replace(out / name)
+    changed = [name for name, body in files.items() if not same_data(out / name, body)]
+    if changed:                                    # write all or nothing, and only when the data changed (P20)
+        for name, body in files.items():
+            tmp = out / (name + '.tmp')
+            tmp.write_text(json.dumps(body, ensure_ascii=False, separators=(',', ':')))
+        for name in files:
+            (out / (name + '.tmp')).replace(out / name)
     if a.no_prices and (out / 'prices.json').exists():
         (out / 'prices.json').unlink()
-    print(json.dumps({'fetched_utc': meta['fetched_utc'], 'ids_checked': n_ids, 'physical_day': phys['day'],
+    print(json.dumps({'fetched_utc': meta['fetched_utc'], 'changed': changed, 'ids_checked': n_ids,
+                      'physical_day': phys['day'],
                       'scheduled_day': sched['day'],
                       'price_day': files.get('prices.json', {}).get('delivery_day'),
                       'price_zones': sorted(files.get('prices.json', {}).get('zones', {}))}))
